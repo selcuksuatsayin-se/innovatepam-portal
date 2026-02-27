@@ -58,7 +58,7 @@ describe('submitIdea contract', () => {
     }
   });
 
-  it('rejects non-submitter users', async () => {
+  it('allows admin users to create ideas', async () => {
     vi.mocked(requireAuth).mockResolvedValue({
       user: {
         id: 'admin_1',
@@ -68,6 +68,29 @@ describe('submitIdea contract', () => {
       },
       expires: new Date(Date.now() + 60000).toISOString(),
     });
+    vi.mocked(getActiveUserById).mockResolvedValue({
+      id: 'admin_1',
+      role: Role.ADMIN,
+      isActive: true,
+      fullName: 'Admin',
+      email: 'admin@epam.com',
+    });
+    vi.mocked(createIdeaWithOptionalAttachment).mockResolvedValue({
+      idea: {
+        id: 'idea_admin_1',
+        title: 'Idea title',
+        description: 'Idea description',
+        category: IdeaCategory.TECHNOLOGY,
+        status: IdeaStatus.PENDING,
+        evaluationComment: null,
+        evaluatedById: null,
+        evaluatedAt: null,
+        authorId: 'admin_1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      attachment: null,
+    });
 
     const result = await submitIdea({
       title: 'Idea title',
@@ -76,8 +99,9 @@ describe('submitIdea contract', () => {
     });
 
     expect(result).toEqual({
-      success: false,
-      formError: 'Only submitters can create ideas.',
+      success: true,
+      ideaId: 'idea_admin_1',
+      status: 'PENDING',
     });
   });
 

@@ -210,8 +210,10 @@ export async function evaluateIdea(payload: EvaluateIdeaPayload): Promise<Evalua
 export async function submitIdea(payload: SubmitIdeaPayload): Promise<SubmitIdeaResult> {
   const session = await requireAuth();
 
-  if (session.user.role !== Role.SUBMITTER) {
-    return { success: false, formError: 'Only submitters can create ideas.' };
+  const canSubmitIdea = session.user.role === Role.SUBMITTER || session.user.role === Role.ADMIN;
+
+  if (!canSubmitIdea) {
+    return { success: false, formError: 'Only submitters and admins can create ideas.' };
   }
 
   const actor = await getActiveUserById(session.user.id);

@@ -11,12 +11,14 @@ export default async function SubmitIdeaPage() {
     redirect('/login');
   }
 
-  if (session.user.role !== Role.SUBMITTER) {
-    redirect('/ideas/all');
+  const canSubmitIdea = session.user.role === Role.SUBMITTER || session.user.role === Role.ADMIN;
+
+  if (!canSubmitIdea) {
+    redirect('/login');
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center px-4 py-8">
       <IdeaForm />
     </main>
   );

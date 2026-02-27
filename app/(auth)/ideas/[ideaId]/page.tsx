@@ -30,6 +30,7 @@ export default async function IdeaDetailPage({ params }: IdeaDetailPageProps) {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-4 px-4 py-8">
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Idea Detail</h1>
       <IdeaDetail idea={result.idea} showAuthor={session.user.role === Role.ADMIN} />
     </main>
   );

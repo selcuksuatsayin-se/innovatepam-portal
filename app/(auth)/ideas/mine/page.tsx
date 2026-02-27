@@ -21,7 +21,7 @@ export default async function MyIdeasPage() {
   if (!result.success) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center px-4 py-8">
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-300">
           {result.formError}
         </p>
       </main>
@@ -30,7 +30,7 @@ export default async function MyIdeasPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-4 px-4 py-8">
-      <h1 className="text-2xl font-semibold">My Ideas</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">My Ideas</h1>
       <IdeaList ideas={result.ideas} emptyMessage="No ideas submitted yet. Submit your first idea." />
     </main>
   );

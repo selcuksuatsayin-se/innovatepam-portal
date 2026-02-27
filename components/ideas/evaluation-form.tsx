@@ -60,18 +60,22 @@ export function EvaluationForm({ ideaId, currentStatus, onEvaluate }: Evaluation
   }
 
   if (availableStatuses.length === 0) {
-    return <p className="text-sm">No further transitions available.</p>;
+    return <p className="text-sm text-slate-500 dark:text-slate-400">No further transitions available.</p>;
   }
 
   return (
-    <form className="mt-3 flex flex-col gap-2 rounded border p-3" onSubmit={handleSubmit} noValidate>
+    <form
+      className="mt-3 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className="flex flex-col gap-1">
-        <label htmlFor={`next-status-${ideaId}`} className="text-sm font-medium">
+        <label htmlFor={`next-status-${ideaId}`} className="text-sm font-medium text-slate-700 dark:text-slate-200">
           Next Status
         </label>
         <select
           id={`next-status-${ideaId}`}
-          className="rounded border px-2 py-1"
+          className="rounded-lg border border-slate-300/70 bg-white/90 px-2 py-1 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100"
           value={nextStatus}
           onChange={(event) => setNextStatus(event.target.value as Exclude<IdeaStatus, 'PENDING'>)}
         >
@@ -81,31 +85,35 @@ export function EvaluationForm({ ideaId, currentStatus, onEvaluate }: Evaluation
             </option>
           ))}
         </select>
-        {fieldErrors.nextStatus ? <p className="text-sm text-red-600">{fieldErrors.nextStatus}</p> : null}
+        {fieldErrors.nextStatus ? <p className="text-sm text-red-500">{fieldErrors.nextStatus}</p> : null}
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor={`evaluation-comment-${ideaId}`} className="text-sm font-medium">
+        <label htmlFor={`evaluation-comment-${ideaId}`} className="text-sm font-medium text-slate-700 dark:text-slate-200">
           Feedback
         </label>
         <textarea
           id={`evaluation-comment-${ideaId}`}
-          className="min-h-20 rounded border px-2 py-1"
+          className="min-h-20 rounded-lg border border-slate-300/70 bg-white/90 px-2 py-1 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100"
           value={evaluationComment}
           onChange={(event) => setEvaluationComment(event.target.value)}
           placeholder="Required for Accepted/Rejected"
         />
-        {fieldErrors.evaluationComment ? <p className="text-sm text-red-600">{fieldErrors.evaluationComment}</p> : null}
+        {fieldErrors.evaluationComment ? <p className="text-sm text-red-500">{fieldErrors.evaluationComment}</p> : null}
       </div>
 
       {formError ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-500">
           {formError}
         </p>
       ) : null}
-      {successMessage ? <p className="text-sm">{successMessage}</p> : null}
+      {successMessage ? <p className="text-sm text-emerald-600 dark:text-emerald-400">{successMessage}</p> : null}
 
-      <button type="submit" className="w-fit rounded border px-3 py-1 text-sm font-medium" disabled={isSubmitting}>
+      <button
+        type="submit"
+        className="w-fit rounded-lg border border-indigo-200 bg-indigo-600 px-3 py-1 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-70 dark:border-indigo-400/30 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? 'Saving...' : 'Save evaluation'}
       </button>
     </form>
