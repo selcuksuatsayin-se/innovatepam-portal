@@ -1,0 +1,24 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "sqlite"
+    url      = env("DATABASE_URL")
+}
+
+enum Role {
+    SUBMITTER
+    ADMIN
+}
+
+model User {
+    id           String   @id @default(cuid())
+    email        String   @unique
+    fullName     String
+    passwordHash String
+    role         Role     @default(SUBMITTER)
+    isActive     Boolean  @default(true)
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+}
