@@ -172,11 +172,12 @@ describe('authConfig callbacks and provider wiring', () => {
       expires: new Date().toISOString(),
     };
     const token = { sub: 'user_2', email: 'user2@epam.com', name: 'User 2', role: Role.SUBMITTER };
+    type SessionCallbackArg = Parameters<NonNullable<NonNullable<typeof authConfig.callbacks>['session']>>[0];
 
-    const result = await authConfig.callbacks?.session?.({ session, token });
+    const result = await authConfig.callbacks?.session?.({ session, token } as SessionCallbackArg);
 
-    expect(result?.user.id).toBe('user_2');
-    expect(result?.user.email).toBe('user2@epam.com');
-    expect(result?.user.role).toBe(Role.SUBMITTER);
+    expect(result?.user?.id).toBe('user_2');
+    expect(result?.user?.email).toBe('user2@epam.com');
+    expect(result?.user?.role).toBe(Role.SUBMITTER);
   });
 });

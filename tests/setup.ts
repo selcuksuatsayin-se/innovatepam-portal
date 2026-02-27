@@ -6,7 +6,12 @@ afterEach(() => {
   cleanup();
 });
 
-vi.mock('next/server', () => ({}));
+vi.mock('next/server', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/server')>();
+  return {
+    ...actual,
+  };
+});
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: vi.fn(),

@@ -22,7 +22,7 @@ describe('LoginForm', () => {
   });
 
   it('calls signIn with credentials on form submission', async () => {
-    vi.mocked(signIn).mockResolvedValue({ error: null, ok: true, status: 200, url: '/' });
+    vi.mocked(signIn).mockResolvedValue({ error: undefined, code: undefined, ok: true, status: 200, url: '/' });
 
     render(<LoginForm />);
 
@@ -45,7 +45,13 @@ describe('LoginForm', () => {
   });
 
   it('displays generic error on failed sign-in', async () => {
-    vi.mocked(signIn).mockResolvedValue({ error: 'CredentialsSignin', ok: false, status: 401, url: null });
+    vi.mocked(signIn).mockResolvedValue({
+      error: 'CredentialsSignin',
+      code: 'credentials',
+      ok: false,
+      status: 401,
+      url: null,
+    });
 
     render(<LoginForm />);
 
