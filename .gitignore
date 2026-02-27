@@ -20,6 +20,8 @@ pnpm-debug.log*
 
 prisma/*.db
 prisma/*.db-journal
+prisma/**/*.db
+prisma/**/*.db-journal
 
 .DS_Store
 Thumbs.db
@@ -27,3 +29,6 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+uploads/ideas/*
+!uploads/ideas/.gitkeep

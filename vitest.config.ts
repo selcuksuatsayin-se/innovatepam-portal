@@ -18,7 +18,7 @@ export default defineConfig({
       provider: 'v8',
       reportsDirectory: './coverage',
       reporter: ['text', 'html'],
-      include: ['lib/auth/**/*.ts', 'app/actions/**/*.ts'],
+      include: ['lib/auth/**/*.ts', 'lib/ideas/**/*.ts', 'lib/validation/**/*.ts', 'app/actions/**/*.ts'],
       thresholds: {
         branches: 80,
         functions: 80,

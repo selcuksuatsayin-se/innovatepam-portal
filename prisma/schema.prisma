@@ -12,6 +12,19 @@ enum Role {
     ADMIN
 }
 
+enum IdeaStatus {
+    PENDING
+}
+
+enum IdeaCategory {
+    PROCESS_IMPROVEMENT
+    PRODUCT_INNOVATION
+    COST_REDUCTION
+    CUSTOMER_EXPERIENCE
+    TECHNOLOGY
+    OTHER
+}
+
 model User {
     id           String   @id @default(cuid())
     email        String   @unique
@@ -21,4 +34,35 @@ model User {
     isActive     Boolean  @default(true)
     createdAt    DateTime @default(now())
     updatedAt    DateTime @updatedAt
+    ideas        Idea[]
+}
+
+model Idea {
+    id          String       @id @default(cuid())
+    title       String
+    description String
+    category    IdeaCategory
+    status      IdeaStatus   @default(PENDING)
+    authorId    String
+    createdAt   DateTime     @default(now())
+    updatedAt   DateTime     @updatedAt
+
+    author     User            @relation(fields: [authorId], references: [id], onDelete: Restrict)
+    attachment IdeaAttachment?
+
+    @@index([authorId])
+    @@index([createdAt])
+}
+
+model IdeaAttachment {
+    id               String   @id @default(cuid())
+    ideaId           String   @unique
+    originalFileName String
+    storedFileName   String
+    storagePath      String
+    mimeType         String
+    sizeBytes        Int
+    createdAt        DateTime @default(now())
+
+    idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
 }
