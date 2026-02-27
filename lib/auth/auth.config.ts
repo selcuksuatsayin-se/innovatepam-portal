@@ -7,6 +7,36 @@ import { verifyPassword } from '@/lib/auth/password';
 import { loginSchema } from '@/lib/validation/auth';
 import { addTokenToSession, addUserToToken } from '@/lib/auth/session';
 
+export async function authorizeCredentials(
+  rawCredentials: Record<string, unknown>,
+): Promise<{ id: string; email: string; name: string; role: Role } | null> {
+  const parsed = loginSchema.safeParse(rawCredentials);
+  if (!parsed.success) {
+    return null;
+  }
+
+  const normalizedEmail = parsed.data.email.toLowerCase();
+  const user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+  });
+
+  if (!user || !user.isActive) {
+    return null;
+  }
+
+  const validPassword = await verifyPassword(parsed.data.password, user.passwordHash);
+  if (!validPassword) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.fullName,
+    role: user.role,
+  };
+}
+
 export const authConfig: NextAuthConfig = {
   session: {
     strategy: 'jwt',
@@ -22,31 +52,10 @@ export const authConfig: NextAuthConfig = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(rawCredentials) {
-        const parsed = loginSchema.safeParse(rawCredentials);
-        if (!parsed.success) {
+        if (!rawCredentials) {
           return null;
         }
-
-        const normalizedEmail = parsed.data.email.toLowerCase();
-        const user = await prisma.user.findUnique({
-          where: { email: normalizedEmail },
-        });
-
-        if (!user || !user.isActive) {
-          return null;
-        }
-
-        const validPassword = await verifyPassword(parsed.data.password, user.passwordHash);
-        if (!validPassword) {
-          return null;
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.fullName,
-          role: user.role,
-        };
+        return authorizeCredentials(rawCredentials as Record<string, unknown>);
       },
     }),
   ],

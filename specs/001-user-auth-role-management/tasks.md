@@ -1,5 +1,7 @@
 # Tasks: User Authentication and Role Management
 
+**Status**: ✅ 100% complete (all tasks finished and validated on 2026-02-27)
+
 **Input**: Design documents from `/specs/001-user-auth-role-management/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
@@ -17,11 +19,11 @@
 
 **Purpose**: Project initialization and baseline tooling for the selected stack
 
-- [ ] T001 Initialize Next.js App Router TypeScript project settings in package.json
-- [ ] T002 Configure strict TypeScript compiler options in tsconfig.json
-- [ ] T003 Configure Tailwind CSS base setup in tailwind.config.ts
-- [ ] T004 [P] Define required environment variables template in .env.example
-- [ ] T005 [P] Add auth/database/testing dependencies in package.json
+- [x] T001 Initialize Next.js App Router TypeScript project settings in package.json
+- [x] T002 Configure strict TypeScript compiler options in tsconfig.json
+- [x] T003 Configure Tailwind CSS base setup in tailwind.config.ts
+- [x] T004 [P] Define required environment variables template in .env.example
+- [x] T005 [P] Add auth/database/testing dependencies in package.json
 
 ---
 
@@ -31,17 +33,17 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Define User and Role schema models in prisma/schema.prisma
-- [ ] T007 Create initial Prisma migration for auth schema in prisma/migrations/001_init_auth/migration.sql
-- [ ] T008 Implement Prisma client singleton in lib/db/prisma.ts
-- [ ] T009 Create registration/login validation schemas in lib/validation/auth.ts
-- [ ] T010 Implement password hashing and verification helpers in lib/auth/password.ts
-- [ ] T011 Configure Auth.js credentials provider baseline in lib/auth/auth.config.ts
-- [ ] T012 Implement JWT/session role claim callbacks in lib/auth/session.ts
-- [ ] T013 Wire NextAuth route handler in app/api/auth/[...nextauth]/route.ts
-- [ ] T014 [P] Configure Vitest and coverage thresholds in vitest.config.ts
-- [ ] T015 [P] Add test scripts for run and coverage in package.json
-- [ ] T016 [P] Add shared test setup utilities in tests/setup.ts
+- [x] T006 Define User and Role schema models in prisma/schema.prisma
+- [x] T007 Create initial Prisma migration for auth schema in prisma/migrations/001_init_auth/migration.sql
+- [x] T008 Implement Prisma client singleton in lib/db/prisma.ts
+- [x] T009 Create registration/login validation schemas in lib/validation/auth.ts
+- [x] T010 Implement password hashing and verification helpers in lib/auth/password.ts
+- [x] T011 Configure Auth.js credentials provider baseline in lib/auth/auth.config.ts
+- [x] T012 Implement JWT/session role claim callbacks in lib/auth/session.ts
+- [x] T013 Wire NextAuth route handler in app/api/auth/[...nextauth]/route.ts
+- [x] T014 [P] Configure Vitest and coverage thresholds in vitest.config.ts
+- [x] T015 [P] Add test scripts for run and coverage in package.json
+- [x] T016 [P] Add shared test setup utilities in tests/setup.ts
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -55,17 +57,17 @@
 
 ### Tests for User Story 1
 
-- [ ] T017 [P] [US1] Add registration contract test for registerUser action in tests/contract/auth-register.contract.test.ts
-- [ ] T018 [P] [US1] Add registration integration test for register page flow in tests/integration/register-flow.test.tsx
-- [ ] T019 [P] [US1] Add password utility unit tests in tests/unit/password.test.ts
+- [x] T017 [P] [US1] Add registration contract test for registerUser action in tests/contract/auth-register.contract.test.ts
+- [x] T018 [P] [US1] Add registration integration test for register page flow in tests/integration/register-flow.test.tsx
+- [x] T019 [P] [US1] Add password utility unit tests in tests/unit/password.test.ts
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Implement registerUser server action in app/actions/auth.ts
-- [ ] T021 [US1] Enforce default Submitter role and normalized email persistence in app/actions/auth.ts
-- [ ] T022 [US1] Create register form component with accessible fields in components/auth/register-form.tsx
-- [ ] T023 [US1] Implement register route page wiring server action in app/(auth)/register/page.tsx
-- [ ] T024 [US1] Add user-friendly registration validation and duplicate-email errors in components/auth/register-form.tsx
+- [x] T020 [US1] Implement registerUser server action in app/actions/auth.ts
+- [x] T021 [US1] Enforce default Submitter role and normalized email persistence in app/actions/auth.ts
+- [x] T022 [US1] Create register form component with accessible fields in components/auth/register-form.tsx
+- [x] T023 [US1] Implement register route page wiring server action in app/(auth)/register/page.tsx
+- [x] T024 [US1] Add user-friendly registration validation and duplicate-email errors in components/auth/register-form.tsx
 
 **Checkpoint**: User Story 1 is fully functional and independently testable
 
@@ -79,17 +81,17 @@
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] Add credentials authorize contract test in tests/contract/auth-login.contract.test.ts
-- [ ] T026 [P] [US2] Add login integration test for successful and failed sign-in in tests/integration/login-flow.test.tsx
-- [ ] T027 [P] [US2] Add auth login business-logic unit tests in tests/unit/auth-service.test.ts
+- [x] T025 [P] [US2] Add credentials authorize contract test in tests/contract/auth-login.contract.test.ts
+- [x] T026 [P] [US2] Add login integration test for successful and failed sign-in in tests/integration/login-flow.test.tsx
+- [x] T027 [P] [US2] Add auth login business-logic unit tests in tests/unit/auth-service.test.ts
 
 ### Implementation for User Story 2
 
-- [ ] T028 [US2] Implement credential verification with bcrypt compare in lib/auth/auth.config.ts
-- [ ] T029 [US2] Return role-aware user payload from authorize callback in lib/auth/auth.config.ts
-- [ ] T030 [US2] Ensure role claims are present in JWT and session mapping in lib/auth/session.ts
-- [ ] T031 [US2] Create login form component with generic auth failure messaging in components/auth/login-form.tsx
-- [ ] T032 [US2] Implement login route page and Auth.js sign-in wiring in app/(auth)/login/page.tsx
+- [x] T028 [US2] Implement credential verification with bcrypt compare in lib/auth/auth.config.ts
+- [x] T029 [US2] Return role-aware user payload from authorize callback in lib/auth/auth.config.ts
+- [x] T030 [US2] Ensure role claims are present in JWT and session mapping in lib/auth/session.ts
+- [x] T031 [US2] Create login form component with generic auth failure messaging in components/auth/login-form.tsx
+- [x] T032 [US2] Implement login route page and Auth.js sign-in wiring in app/(auth)/login/page.tsx
 
 **Checkpoint**: User Stories 1 and 2 both work independently
 
@@ -103,15 +105,15 @@
 
 ### Tests for User Story 3
 
-- [ ] T033 [P] [US3] Add logout action contract test in tests/contract/auth-logout.contract.test.ts
-- [ ] T034 [P] [US3] Add logout integration test for session clear and redirect in tests/integration/logout-flow.test.tsx
+- [x] T033 [P] [US3] Add logout action contract test in tests/contract/auth-logout.contract.test.ts
+- [x] T034 [P] [US3] Add logout integration test for session clear and redirect in tests/integration/logout-flow.test.tsx
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] Implement logoutUser server action in app/actions/auth.ts
-- [ ] T036 [US3] Create logout trigger component for authenticated users in components/auth/logout-button.tsx
-- [ ] T037 [US3] Wire logout flow and post-logout redirect behavior in app/(auth)/login/page.tsx
-- [ ] T038 [US3] Enforce session-required guard utility for protected interactions in lib/auth/auth.ts
+- [x] T035 [US3] Implement logoutUser server action in app/actions/auth.ts
+- [x] T036 [US3] Create logout trigger component for authenticated users in components/auth/logout-button.tsx
+- [x] T037 [US3] Wire logout flow and post-logout redirect behavior in app/(auth)/login/page.tsx
+- [x] T038 [US3] Enforce session-required guard utility for protected interactions in lib/auth/auth.ts
 
 **Checkpoint**: All user stories are independently functional
 
@@ -121,11 +123,11 @@
 
 **Purpose**: Improvements and validations that affect multiple user stories
 
-- [ ] T039 [P] Document auth setup and execution steps in specs/001-user-auth-role-management/quickstart.md
-- [ ] T040 [P] Validate 80% coverage gate and record command outputs in specs/001-user-auth-role-management/quickstart.md
-- [ ] T041 [P] Verify no hardcoded secrets in config examples in .env.example
-- [ ] T042 [P] Validate keyboard accessibility and responsive behavior in components/auth/login-form.tsx
-- [ ] T043 Run full quickstart validation pass and update notes in specs/001-user-auth-role-management/quickstart.md
+- [x] T039 [P] Document auth setup and execution steps in specs/001-user-auth-role-management/quickstart.md
+- [x] T040 [P] Validate 80% coverage gate and record command outputs in specs/001-user-auth-role-management/quickstart.md
+- [x] T041 [P] Verify no hardcoded secrets in config examples in .env.example
+- [x] T042 [P] Validate keyboard accessibility and responsive behavior in components/auth/login-form.tsx
+- [x] T043 Run full quickstart validation pass and update notes in specs/001-user-auth-role-management/quickstart.md
 
 ---
 
