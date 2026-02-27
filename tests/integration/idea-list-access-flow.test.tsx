@@ -1,6 +1,10 @@
-import { IdeaCategory } from '@prisma/client';
+import { IdeaCategory, IdeaStatus } from '@prisma/client';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/app/actions/ideas', () => ({
+  evaluateIdea: vi.fn(),
+}));
 
 import { IdeaList } from '@/components/ideas/idea-list';
 import { IdeaDetail } from '@/components/ideas/idea-detail';
@@ -9,9 +13,13 @@ const baseIdea = {
   id: 'idea_1',
   title: 'Improve process',
   category: IdeaCategory.PROCESS_IMPROVEMENT,
-  status: 'PENDING',
+  status: IdeaStatus.PENDING,
+  evaluationComment: null,
+  evaluatedAt: null,
+  evaluatedBy: null,
   createdAt: new Date('2026-02-27T00:00:00.000Z'),
   author: {
+    id: 'submitter_1',
     fullName: 'Submitter One',
     email: 'submitter@epam.com',
   },

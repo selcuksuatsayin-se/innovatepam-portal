@@ -3,8 +3,11 @@ import { z } from 'zod';
 import {
   ALLOWED_ATTACHMENT_EXTENSIONS,
   ALLOWED_ATTACHMENT_MIME_TYPES,
+  EVALUATION_TARGET_STATUSES,
+  FINAL_IDEA_STATUSES,
   IDEA_CATEGORIES,
   MAX_ATTACHMENT_SIZE_BYTES,
+  MAX_EVALUATION_COMMENT_LENGTH,
   MAX_IDEA_DESCRIPTION_LENGTH,
   MAX_IDEA_TITLE_LENGTH,
 } from '@/lib/ideas/constants';
@@ -26,6 +29,28 @@ export const submitIdeaSchema = z.object({
 });
 
 export type SubmitIdeaInput = z.infer<typeof submitIdeaSchema>;
+
+export const evaluateIdeaSchema = z
+  .object({
+    ideaId: z.string().trim().min(1, 'Idea ID is required.'),
+    nextStatus: z.enum(EVALUATION_TARGET_STATUSES),
+    evaluationComment: z
+      .string()
+      .trim()
+      .max(MAX_EVALUATION_COMMENT_LENGTH, `Feedback must be ${MAX_EVALUATION_COMMENT_LENGTH} characters or fewer.`)
+      .optional(),
+  })
+  .superRefine(({ nextStatus, evaluationComment }, ctx) => {
+    if (FINAL_IDEA_STATUSES.includes(nextStatus as (typeof FINAL_IDEA_STATUSES)[number]) && !evaluationComment) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Feedback is required for final decisions.',
+        path: ['evaluationComment'],
+      });
+    }
+  });
+
+export type EvaluateIdeaInput = z.infer<typeof evaluateIdeaSchema>;
 
 function fileExtension(fileName: string): string {
   const parts = fileName.split('.');

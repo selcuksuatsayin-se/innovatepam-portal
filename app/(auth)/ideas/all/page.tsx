@@ -31,7 +31,7 @@ export default async function AllIdeasPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-4 px-4 py-8">
       <h1 className="text-2xl font-semibold">All Ideas</h1>
-      <IdeaList ideas={result.ideas} showAuthor emptyMessage="No ideas have been submitted yet." />
+      <IdeaList ideas={result.ideas} showAuthor showEvaluationControls emptyMessage="No ideas have been submitted yet." />
     </main>
   );
 }
