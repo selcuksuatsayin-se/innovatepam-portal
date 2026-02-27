@@ -1,9 +1,10 @@
-import { IdeaCategory } from '@prisma/client';
+import { IdeaCategory, IdeaStatus } from '@prisma/client';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/app/actions/ideas', () => ({
   submitIdea: vi.fn(),
+  evaluateIdea: vi.fn(),
 }));
 
 import { IdeaForm } from '@/components/ideas/idea-form';
@@ -14,9 +15,13 @@ const sampleIdea = {
   id: 'idea_1',
   title: 'Accessible title',
   category: IdeaCategory.TECHNOLOGY,
-  status: 'PENDING',
+  status: IdeaStatus.PENDING,
+  evaluationComment: null,
+  evaluatedAt: null,
+  evaluatedBy: null,
   createdAt: new Date('2026-02-27T00:00:00.000Z'),
   author: {
+    id: 'submitter_1',
     fullName: 'Submitter One',
     email: 'submitter@epam.com',
   },
@@ -40,8 +45,17 @@ describe('idea component accessibility and responsiveness', () => {
 
     expect(screen.getByRole('list')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /accessible title/i })).toHaveAttribute('href', '/ideas/idea_1');
+    expect(screen.getByText(/feedback: no feedback yet/i)).toBeInTheDocument();
     expect(container.querySelector('section')?.className).toContain('w-full');
     expect(container.querySelector('section')?.className).toContain('max-w-4xl');
+  });
+
+  it('renders admin evaluation controls with accessible labels', () => {
+    render(<IdeaList ideas={[sampleIdea]} emptyMessage="none" showEvaluationControls />);
+
+    expect(screen.getByLabelText(/next status/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/feedback/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save evaluation/i })).toBeInTheDocument();
   });
 
   it('renders detail heading/description and hides submitter when not requested', () => {

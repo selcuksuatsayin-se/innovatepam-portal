@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:role-check": "vitest run tests/contract/idea-evaluation.contract.test.ts tests/contract/idea-evaluation-access.contract.test.ts tests/contract/idea-read-evaluation.contract.test.ts tests/integration/admin-evaluation-flow.test.tsx tests/integration/submitter-evaluation-visibility-flow.test.tsx tests/integration/evaluation-access-control-flow.test.tsx tests/unit/idea-evaluation-validation.test.ts tests/unit/idea-evaluation-guards.test.ts --coverage=false",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
   },
@@ -39,6 +40,7 @@
     "postcss": "^8.5.3",
     "prisma": "^6.4.1",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.21.0",
     "typescript": "^5.8.2",
     "vitest": "^3.0.8"
   }

@@ -7,6 +7,14 @@ type IdeaDetailProps = {
     description: string;
     category: keyof typeof IDEA_CATEGORY_LABELS;
     status: string;
+    evaluationComment: string | null;
+    evaluatedAt: Date | null;
+    evaluatedBy: {
+      id: string;
+      fullName: string;
+      email: string;
+      role: string;
+    } | null;
     createdAt: Date;
     author: {
       fullName: string;
@@ -28,6 +36,13 @@ export function IdeaDetail({ idea, showAuthor }: IdeaDetailProps) {
       <h1 className="text-2xl font-semibold">{idea.title}</h1>
       <p className="text-sm">Category: {IDEA_CATEGORY_LABELS[idea.category]}</p>
       <p className="text-sm">Status: {idea.status}</p>
+      <p className="text-sm">Feedback: {idea.evaluationComment ?? 'No feedback yet.'}</p>
+      {idea.evaluatedAt ? (
+        <p className="text-sm">
+          Last evaluated: {new Date(idea.evaluatedAt).toLocaleString()}
+          {idea.evaluatedBy ? ` by ${idea.evaluatedBy.fullName}` : ''}
+        </p>
+      ) : null}
       <p className="text-sm">Submitted: {new Date(idea.createdAt).toLocaleString()}</p>
       {showAuthor ? <p className="text-sm">Submitter: {idea.author.fullName} ({idea.author.email})</p> : null}
       <p className="whitespace-pre-wrap">{idea.description}</p>

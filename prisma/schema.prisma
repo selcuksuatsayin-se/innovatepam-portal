@@ -14,6 +14,9 @@ enum Role {
 
 enum IdeaStatus {
     PENDING
+    UNDER_REVIEW
+    ACCEPTED
+    REJECTED
 }
 
 enum IdeaCategory {
@@ -26,31 +29,38 @@ enum IdeaCategory {
 }
 
 model User {
-    id           String   @id @default(cuid())
-    email        String   @unique
-    fullName     String
-    passwordHash String
-    role         Role     @default(SUBMITTER)
-    isActive     Boolean  @default(true)
-    createdAt    DateTime @default(now())
-    updatedAt    DateTime @updatedAt
-    ideas        Idea[]
+    id             String   @id @default(cuid())
+    email          String   @unique
+    fullName       String
+    passwordHash   String
+    role           Role     @default(SUBMITTER)
+    isActive       Boolean  @default(true)
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+    ideas          Idea[]   @relation("IdeaAuthor")
+    evaluatedIdeas Idea[]   @relation("IdeaEvaluator")
 }
 
 model Idea {
-    id          String       @id @default(cuid())
-    title       String
-    description String
-    category    IdeaCategory
-    status      IdeaStatus   @default(PENDING)
-    authorId    String
-    createdAt   DateTime     @default(now())
-    updatedAt   DateTime     @updatedAt
+    id                String       @id @default(cuid())
+    title             String
+    description       String
+    category          IdeaCategory
+    status            IdeaStatus   @default(PENDING)
+    evaluationComment String?
+    evaluatedById     String?
+    evaluatedAt       DateTime?
+    authorId          String
+    createdAt         DateTime     @default(now())
+    updatedAt         DateTime     @updatedAt
 
-    author     User            @relation(fields: [authorId], references: [id], onDelete: Restrict)
-    attachment IdeaAttachment?
+    author      User            @relation("IdeaAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+    evaluatedBy User?           @relation("IdeaEvaluator", fields: [evaluatedById], references: [id], onDelete: SetNull)
+    attachment  IdeaAttachment?
 
     @@index([authorId])
+    @@index([evaluatedById])
+    @@index([status])
     @@index([createdAt])
 }
 

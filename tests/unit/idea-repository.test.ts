@@ -25,6 +25,7 @@ import {
   isAdminRole,
   listIdeasForAdmin,
   listIdeasForSubmitter,
+  updateIdeaEvaluation,
 } from '@/lib/ideas/repository';
 
 describe('idea repository helpers', () => {
@@ -49,6 +50,13 @@ describe('idea repository helpers', () => {
               email: true,
             },
           },
+          evaluatedBy: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -65,6 +73,13 @@ describe('idea repository helpers', () => {
         include: {
           attachment: true,
           author: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+            },
+          },
+          evaluatedBy: {
             select: {
               id: true,
               fullName: true,
@@ -111,6 +126,14 @@ describe('idea repository helpers', () => {
             role: true,
           },
         },
+        evaluatedBy: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+          },
+        },
       },
     });
   });
@@ -137,5 +160,62 @@ describe('idea repository helpers', () => {
         },
       },
     });
+  });
+
+  it('atomically updates evaluation fields and returns updated idea', async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 });
+    const findUnique = vi.fn().mockResolvedValue({ id: 'idea_1', status: 'UNDER_REVIEW' });
+
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
+      callback({
+        idea: {
+          updateMany,
+          findUnique,
+        },
+      } as never),
+    );
+
+    const result = await updateIdeaEvaluation({
+      ideaId: 'idea_1',
+      currentStatus: 'PENDING',
+      nextStatus: 'UNDER_REVIEW',
+      evaluationComment: null,
+      evaluatorId: 'admin_1',
+      evaluatedAt: new Date('2026-02-27T03:00:00.000Z'),
+    });
+
+    expect(updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'idea_1', status: 'PENDING' },
+      }),
+    );
+    expect(findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'idea_1' } }));
+    expect(result).toEqual({ id: 'idea_1', status: 'UNDER_REVIEW' });
+  });
+
+  it('returns null when atomic update precondition fails', async () => {
+    const updateMany = vi.fn().mockResolvedValue({ count: 0 });
+    const findUnique = vi.fn();
+
+    vi.mocked(prisma.$transaction).mockImplementation(async (callback) =>
+      callback({
+        idea: {
+          updateMany,
+          findUnique,
+        },
+      } as never),
+    );
+
+    const result = await updateIdeaEvaluation({
+      ideaId: 'idea_1',
+      currentStatus: 'PENDING',
+      nextStatus: 'UNDER_REVIEW',
+      evaluationComment: null,
+      evaluatorId: 'admin_1',
+      evaluatedAt: new Date('2026-02-27T03:00:00.000Z'),
+    });
+
+    expect(result).toBeNull();
+    expect(findUnique).not.toHaveBeenCalled();
   });
 });

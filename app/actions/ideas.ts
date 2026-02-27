@@ -1,18 +1,19 @@
 'use server';
 
-import { IdeaCategory, Role } from '@prisma/client';
+import { IdeaCategory, IdeaStatus, Role } from '@prisma/client';
 
 import { requireAuth } from '@/lib/auth/auth';
-import { assertIdeaAccess } from '@/lib/ideas/guards';
+import { assertIdeaAccess, assertIdeaStatusTransition } from '@/lib/ideas/guards';
 import {
   createIdeaWithOptionalAttachment,
   getActiveUserById,
   getIdeaById,
   listIdeasForAdmin,
   listIdeasForSubmitter,
+  updateIdeaEvaluation,
 } from '@/lib/ideas/repository';
 import { removeAttachmentFile, saveAttachmentFile } from '@/lib/ideas/storage';
-import { submitIdeaSchema, validateAttachmentFile } from '@/lib/validation/ideas';
+import { evaluateIdeaSchema, submitIdeaSchema, validateAttachmentFile } from '@/lib/validation/ideas';
 
 export type SubmitIdeaPayload = {
   title: string;
@@ -22,14 +23,41 @@ export type SubmitIdeaPayload = {
 };
 
 export type SubmitIdeaResult =
-  | { success: true; ideaId: string; status: 'PENDING' }
+  | { success: true; ideaId: string; status: IdeaStatus }
   | { success: false; fieldErrors?: Record<string, string>; formError?: string };
+
+export type EvaluateIdeaPayload = {
+  ideaId: string;
+  nextStatus: Exclude<IdeaStatus, 'PENDING'>;
+  evaluationComment?: string;
+};
+
+export type EvaluateIdeaResult =
+  | {
+      success: true;
+      ideaId: string;
+      status: IdeaStatus;
+      evaluationComment: string | null;
+      evaluatedAt: Date;
+    }
+  | {
+      success: false;
+      fieldErrors?: Record<string, string>;
+      formError?: string;
+    };
 
 type IdeaListEntry = {
   id: string;
   title: string;
   category: IdeaCategory;
-  status: string;
+  status: IdeaStatus;
+  evaluationComment: string | null;
+  evaluatedAt: Date | null;
+  evaluatedBy: {
+    id: string;
+    fullName: string;
+    email: string;
+  } | null;
   createdAt: Date;
   author: {
     id: string;
@@ -60,7 +88,15 @@ export type IdeaDetailResult =
         title: string;
         description: string;
         category: IdeaCategory;
-        status: string;
+        status: IdeaStatus;
+        evaluationComment: string | null;
+        evaluatedAt: Date | null;
+        evaluatedBy: {
+          id: string;
+          fullName: string;
+          email: string;
+          role: Role;
+        } | null;
         createdAt: Date;
         author: {
           id: string;
@@ -86,6 +122,15 @@ function mapIdeaListEntry(item: Awaited<ReturnType<typeof listIdeasForSubmitter>
     title: item.title,
     category: item.category,
     status: item.status,
+    evaluationComment: item.evaluationComment,
+    evaluatedAt: item.evaluatedAt,
+    evaluatedBy: item.evaluatedBy
+      ? {
+          id: item.evaluatedBy.id,
+          fullName: item.evaluatedBy.fullName,
+          email: item.evaluatedBy.email,
+        }
+      : null,
     createdAt: item.createdAt,
     author: {
       id: item.author.id,
@@ -98,6 +143,67 @@ function mapIdeaListEntry(item: Awaited<ReturnType<typeof listIdeasForSubmitter>
           originalFileName: item.attachment.originalFileName,
         }
       : null,
+  };
+}
+
+export async function evaluateIdea(payload: EvaluateIdeaPayload): Promise<EvaluateIdeaResult> {
+  const session = await requireAuth();
+
+  if (session.user.role !== Role.ADMIN) {
+    return { success: false, formError: 'Only admins can evaluate ideas.' };
+  }
+
+  const actor = await getActiveUserById(session.user.id);
+  if (!actor || !actor.isActive) {
+    return { success: false, formError: 'Your account is not active.' };
+  }
+
+  const parsed = evaluateIdeaSchema.safeParse(payload);
+  if (!parsed.success) {
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+
+    return {
+      success: false,
+      fieldErrors: {
+        ideaId: fieldErrors.ideaId?.[0] ?? '',
+        nextStatus: fieldErrors.nextStatus?.[0] ?? '',
+        evaluationComment: fieldErrors.evaluationComment?.[0] ?? '',
+      },
+      formError: 'Please fix validation errors.',
+    };
+  }
+
+  const idea = await getIdeaById(parsed.data.ideaId);
+  if (!idea) {
+    return { success: false, formError: 'Idea not found.' };
+  }
+
+  try {
+    assertIdeaStatusTransition(idea.status, parsed.data.nextStatus);
+  } catch {
+    return { success: false, formError: 'Invalid status transition.' };
+  }
+
+  const evaluatedAt = new Date();
+  const updatedIdea = await updateIdeaEvaluation({
+    ideaId: idea.id,
+    currentStatus: idea.status,
+    nextStatus: parsed.data.nextStatus,
+    evaluationComment: parsed.data.evaluationComment ?? null,
+    evaluatorId: session.user.id,
+    evaluatedAt,
+  });
+
+  if (!updatedIdea) {
+    return { success: false, formError: 'Idea state changed. Please refresh and try again.' };
+  }
+
+  return {
+    success: true,
+    ideaId: updatedIdea.id,
+    status: updatedIdea.status,
+    evaluationComment: updatedIdea.evaluationComment,
+    evaluatedAt: updatedIdea.evaluatedAt ?? evaluatedAt,
   };
 }
 
@@ -180,7 +286,7 @@ export async function submitIdea(payload: SubmitIdeaPayload): Promise<SubmitIdea
     return {
       success: true,
       ideaId: created.idea.id,
-      status: 'PENDING',
+      status: IdeaStatus.PENDING,
     };
   } catch {
     if (savedAttachment) {
@@ -245,6 +351,16 @@ export async function getIdeaDetail(ideaId: string): Promise<IdeaDetailResult> {
       description: idea.description,
       category: idea.category,
       status: idea.status,
+      evaluationComment: idea.evaluationComment,
+      evaluatedAt: idea.evaluatedAt,
+      evaluatedBy: idea.evaluatedBy
+        ? {
+            id: idea.evaluatedBy.id,
+            fullName: idea.evaluatedBy.fullName,
+            email: idea.evaluatedBy.email,
+            role: idea.evaluatedBy.role,
+          }
+        : null,
       createdAt: idea.createdAt,
       author: {
         id: idea.author.id,

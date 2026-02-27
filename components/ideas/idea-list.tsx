@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { IdeaStatus } from '@prisma/client';
 
+import { EvaluationForm } from '@/components/ideas/evaluation-form';
 import { IDEA_CATEGORY_LABELS } from '@/lib/ideas/constants';
 
 type IdeaListProps = {
@@ -7,18 +9,27 @@ type IdeaListProps = {
     id: string;
     title: string;
     category: keyof typeof IDEA_CATEGORY_LABELS;
-    status: string;
+    status: IdeaStatus;
+    evaluationComment: string | null;
+    evaluatedAt: Date | null;
+    evaluatedBy: {
+      id: string;
+      fullName: string;
+      email: string;
+    } | null;
     createdAt: Date;
     author: {
+      id?: string;
       fullName: string;
       email: string;
     };
   }>;
   emptyMessage: string;
   showAuthor?: boolean;
+  showEvaluationControls?: boolean;
 };
 
-export function IdeaList({ ideas, emptyMessage, showAuthor = false }: IdeaListProps) {
+export function IdeaList({ ideas, emptyMessage, showAuthor = false, showEvaluationControls = false }: IdeaListProps) {
   if (ideas.length === 0) {
     return (
       <section className="mx-auto w-full max-w-4xl rounded border p-6">
@@ -40,6 +51,14 @@ export function IdeaList({ ideas, emptyMessage, showAuthor = false }: IdeaListPr
               <p className="text-sm">Status: {idea.status}</p>
               <p className="text-sm">Submitted: {new Date(idea.createdAt).toLocaleString()}</p>
               {showAuthor ? <p className="text-sm">Submitter: {idea.author.fullName} ({idea.author.email})</p> : null}
+              <p className="text-sm">Feedback: {idea.evaluationComment ?? 'No feedback yet.'}</p>
+              {idea.evaluatedAt ? (
+                <p className="text-sm">
+                  Last evaluated: {new Date(idea.evaluatedAt).toLocaleString()}
+                  {idea.evaluatedBy ? ` by ${idea.evaluatedBy.fullName}` : ''}
+                </p>
+              ) : null}
+              {showEvaluationControls ? <EvaluationForm ideaId={idea.id} currentStatus={idea.status} /> : null}
             </div>
           </li>
         ))}

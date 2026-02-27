@@ -34,6 +34,9 @@ const sampleIdea = {
   description: 'Description',
   category: IdeaCategory.TECHNOLOGY,
   status: IdeaStatus.PENDING,
+  evaluationComment: null,
+  evaluatedById: null,
+  evaluatedAt: null,
   authorId: 'submitter_1',
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -43,6 +46,7 @@ const sampleIdea = {
     email: 'submitter@epam.com',
     role: Role.SUBMITTER,
   },
+  evaluatedBy: null,
   attachment: null,
 };
 

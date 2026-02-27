@@ -72,6 +72,13 @@ export async function listIdeasForSubmitter(authorId: string) {
           email: true,
         },
       },
+      evaluatedBy: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+        },
+      },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -82,6 +89,13 @@ export async function listIdeasForAdmin() {
     include: {
       attachment: true,
       author: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+        },
+      },
+      evaluatedBy: {
         select: {
           id: true,
           fullName: true,
@@ -106,7 +120,66 @@ export async function getIdeaById(ideaId: string) {
           role: true,
         },
       },
+      evaluatedBy: {
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          role: true,
+        },
+      },
     },
+  });
+}
+
+export async function updateIdeaEvaluation(input: {
+  ideaId: string;
+  currentStatus: IdeaStatus;
+  nextStatus: IdeaStatus;
+  evaluationComment: string | null;
+  evaluatorId: string;
+  evaluatedAt: Date;
+}) {
+  return prisma.$transaction(async (tx) => {
+    const updateResult = await tx.idea.updateMany({
+      where: {
+        id: input.ideaId,
+        status: input.currentStatus,
+      },
+      data: {
+        status: input.nextStatus,
+        evaluationComment: input.evaluationComment,
+        evaluatedById: input.evaluatorId,
+        evaluatedAt: input.evaluatedAt,
+      },
+    });
+
+    if (updateResult.count === 0) {
+      return null;
+    }
+
+    return tx.idea.findUnique({
+      where: { id: input.ideaId },
+      include: {
+        author: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+          },
+        },
+        attachment: true,
+        evaluatedBy: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
   });
 }
 
